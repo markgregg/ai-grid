@@ -1,0 +1,210 @@
+/* ── Root layout ─────────────────────────────────────────────────────────────
+   The component fills its container using flex column layout.
+   The input wrapper reserves exactly one line-height of real space while the
+   absolutely-positioned frameWrap can expand as an overlay over the grid.
+   ─────────────────────────────────────────────────────────────────────────── */
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+}
+
+/* ── Input wrapper ───────────────────────────────────────────────────────────
+   Reserves real space equal to one input line. The frameWrap inside is
+   positioned absolute so it can overflow the reserved area when expanded.
+   ─────────────────────────────────────────────────────────────────────────── */
+.inputWrapper {
+  position: relative;
+  height: var(--ef-line-height);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.frameWrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-radius: 4px;
+  transition: box-shadow 0.15s ease;
+}
+
+.inputWrapper.expanded .frameWrap {
+  z-index: 20;
+  background: var(--ef-surface);
+  box-shadow: var(--ef-shadow);
+}
+
+/* ── Input frame ─────────────────────────────────────────────────────────────
+   The visible bordered container that holds the icon, textarea, and clear btn.
+   ─────────────────────────────────────────────────────────────────────────── */
+.frame {
+  min-height: var(--ef-line-height);
+  border: 1px solid var(--ef-border);
+  border-radius: 4px;
+  background: var(--ef-bg);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0 0.5rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.inputWrapper.expanded .frame {
+  border-color: var(--ef-focus);
+  background: var(--ef-surface);
+}
+
+/* ── Left icon ───────────────────────────────────────────────────────────────
+   Vertically centred on the first line of text.
+   ─────────────────────────────────────────────────────────────────────────── */
+.leftIcon {
+  width: calc(var(--ef-line-height) * 0.85);
+  height: calc(var(--ef-line-height) * 0.85);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--ef-line-height) * 0.42);
+  flex-shrink: 0;
+  color: var(--ef-muted);
+  align-self: flex-start;
+  margin-top: calc((var(--ef-line-height) - 1.6rem) / 2);
+}
+
+/* ── Prompt textarea ─────────────────────────────────────────────────────────
+   Starts as a single visual row; expands via JS to fit typed content.
+   ─────────────────────────────────────────────────────────────────────────── */
+.input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  color: var(--ef-text);
+  resize: none;
+  overflow: hidden;
+  min-width: 0;
+  /* Pad so the single-line case aligns with the icon */
+  padding: calc((var(--ef-line-height) - 1.5em) / 2) 0;
+  line-height: 1.5;
+  min-height: var(--ef-line-height);
+}
+
+.input::placeholder {
+  color: var(--ef-muted);
+  font-style: italic;
+}
+
+.input:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* ── Clear button ────────────────────────────────────────────────────────────
+   Aligned with the first line so it stays visible on multi-line expansion.
+   ─────────────────────────────────────────────────────────────────────────── */
+.clear {
+  border: 0;
+  background: transparent;
+  color: var(--ef-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0 0.35rem;
+  line-height: var(--ef-line-height);
+  height: var(--ef-line-height);
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.clear:hover {
+  color: var(--ef-text);
+}
+
+/* ── Loading spinner ─────────────────────────────────────────────────────────
+   Shown in the left icon slot while the API request is in flight.
+   ─────────────────────────────────────────────────────────────────────────── */
+.spinner {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, var(--ef-focus) 30%, transparent);
+  border-top-color: var(--ef-focus);
+  border-radius: 50%;
+  animation: aigrid-spin 0.7s linear infinite;
+}
+
+@keyframes aigrid-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Grid area ───────────────────────────────────────────────────────────────
+   Occupies all remaining space below the input. The ag-grid wrapper inside
+   needs height: 100% to fill this area.
+   ─────────────────────────────────────────────────────────────────────────── */
+.gridArea {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  margin-top: 2px;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────────
+   Shown before the user submits their first prompt.
+   ─────────────────────────────────────────────────────────────────────────── */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 0.75rem;
+  color: var(--ef-muted);
+  font-size: 0.9rem;
+}
+
+.emptyState svg {
+  opacity: 0.3;
+  width: 40px;
+  height: 40px;
+}
+
+.emptyState p {
+  margin: 0;
+}
+
+/* ── Error state ─────────────────────────────────────────────────────────────
+   Replaces the grid when the API returns an error or CSV is unparseable.
+   ─────────────────────────────────────────────────────────────────────────── */
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 0.75rem;
+  padding: 2rem;
+  color: var(--ef-danger);
+}
+
+.errorIcon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.errorText {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  max-width: 40ch;
+  line-height: 1.5;
+}
